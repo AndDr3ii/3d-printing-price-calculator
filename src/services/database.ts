@@ -45,7 +45,7 @@ function setStorageItem(key: string, value: string): void {
   memoryStore.set(key, value);
 }
 
-const INITIAL_EXPENSES_SEED: ExpenseItem[] = [
+export const INITIAL_EXPENSES_SEED: ExpenseItem[] = [
   {
     id: 'exp-1',
     date: '2026-10-31',
@@ -108,6 +108,46 @@ const INITIAL_EXPENSES_SEED: ExpenseItem[] = [
   },
 ];
 
+export const BATCH_2026_12_EXPENSES_SEED: ExpenseItem[] = [
+  {
+    id: 'exp-7',
+    date: '2026-11-25',
+    supplier: 'Amazon EU',
+    concept: '100x OSHINE LED Tealight Candles (CR2032 Warm Yellow)',
+    category: 'Materials',
+    expense_type: 'OpEx',
+    amount_eur: 32.33,
+    notes: '100-pack flameless LED tealights for candle holders (€0.323/unit)',
+  },
+  {
+    id: 'exp-8',
+    date: '2026-12-01',
+    supplier: 'IKEA',
+    concept: '20x IKEA STRÅLA Cords + 20x SOLHETTA E14 Bulbs + 1x VATTENTRÅG Box',
+    category: 'Materials',
+    expense_type: 'OpEx',
+    amount_eur: 108.39,
+    notes:
+      '20x STRÅLA 4m (€70.00) + 10x SOLHETTA 2-pack 470lm (€24.90) + 1x VATTENTRÅG box (€0.59) + €22.90 shipping - €10.00 discount. Effective lamp kit cost: €5.42/unit',
+  },
+  {
+    id: 'exp-9',
+    date: '2026-12-01',
+    supplier: 'Bambu Lab EU',
+    concept: '15x Bambu Lab PLA/PETG Matte 1kg Spools (14 + 1 Free Gift)',
+    category: 'Materials',
+    expense_type: 'OpEx',
+    amount_eur: 126.95,
+    notes:
+      'Subtotal €130.92 - €3.97 credit = €126.95 net (~€8.46/kg avg). Includes 2x Terracotta, 1x Dark Green, 2x Ash Gray, 2x Dark Brown, 4x Latte Brown, 2x Dark Red, 1x PETG White, 1x PETG Gray (Gift)',
+  },
+];
+
+export const ALL_SEED_EXPENSES: ExpenseItem[] = [
+  ...INITIAL_EXPENSES_SEED,
+  ...BATCH_2026_12_EXPENSES_SEED,
+];
+
 const INITIAL_TEMPLATES_SEED: ProductTemplate[] = [
   {
     id: 'tpl-1',
@@ -130,7 +170,7 @@ const INITIAL_TEMPLATES_SEED: ProductTemplate[] = [
   },
 ];
 
-const INITIAL_SPOOLS_SEED: FilamentSpool[] = [
+export const INITIAL_SPOOLS_SEED: FilamentSpool[] = [
   {
     id: 'spool-1',
     code: 'FIL-001',
@@ -205,6 +245,296 @@ const INITIAL_SPOOLS_SEED: FilamentSpool[] = [
   },
 ];
 
+export const BATCH_2026_12_SPOOLS_SEED: FilamentSpool[] = [
+  {
+    id: 'spool-7',
+    code: 'FIL-007',
+    brand: 'Bambu Lab',
+    material: 'PLA Matte',
+    color_name: 'Terracotta #1 (11203 · Refill)',
+    color_hex: '#B15533',
+    initial_weight_g: 1000,
+    remaining_weight_g: 1000,
+    spool_price: 9.16,
+    created_at: '2026-12-01T00:00:00.000Z',
+  },
+  {
+    id: 'spool-8',
+    code: 'FIL-008',
+    brand: 'Bambu Lab',
+    material: 'PLA Matte',
+    color_name: 'Terracotta #2 (11203 · Refill)',
+    color_hex: '#B15533',
+    initial_weight_g: 1000,
+    remaining_weight_g: 1000,
+    spool_price: 9.16,
+    created_at: '2026-12-01T00:00:00.000Z',
+  },
+  {
+    id: 'spool-9',
+    code: 'FIL-009',
+    brand: 'Bambu Lab',
+    material: 'PLA Matte',
+    color_name: 'Dark Green (11501 · Refill)',
+    color_hex: '#68724D',
+    initial_weight_g: 1000,
+    remaining_weight_g: 1000,
+    spool_price: 9.16,
+    created_at: '2026-12-01T00:00:00.000Z',
+  },
+  {
+    id: 'spool-10',
+    code: 'FIL-010',
+    brand: 'Bambu Lab',
+    material: 'PLA Matte',
+    color_name: 'Ash Gray #1 (11102 · Spool)',
+    color_hex: '#9B9EA0',
+    initial_weight_g: 1000,
+    remaining_weight_g: 1000,
+    spool_price: 10.78,
+    created_at: '2026-12-01T00:00:00.000Z',
+  },
+  {
+    id: 'spool-11',
+    code: 'FIL-011',
+    brand: 'Bambu Lab',
+    material: 'PLA Matte',
+    color_name: 'Ash Gray #2 (11102 · Spool)',
+    color_hex: '#9B9EA0',
+    initial_weight_g: 1000,
+    remaining_weight_g: 1000,
+    spool_price: 10.78,
+    created_at: '2026-12-01T00:00:00.000Z',
+  },
+  {
+    id: 'spool-12',
+    code: 'FIL-012',
+    brand: 'Bambu Lab',
+    material: 'PLA Matte',
+    color_name: 'Dark Brown #1 (11801 · Refill)',
+    color_hex: '#7D6556',
+    initial_weight_g: 1000,
+    remaining_weight_g: 1000,
+    spool_price: 9.16,
+    created_at: '2026-12-01T00:00:00.000Z',
+  },
+  {
+    id: 'spool-13',
+    code: 'FIL-013',
+    brand: 'Bambu Lab',
+    material: 'PLA Matte',
+    color_name: 'Dark Brown #2 (11801 · Refill)',
+    color_hex: '#7D6556',
+    initial_weight_g: 1000,
+    remaining_weight_g: 1000,
+    spool_price: 9.16,
+    created_at: '2026-12-01T00:00:00.000Z',
+  },
+  {
+    id: 'spool-14',
+    code: 'FIL-014',
+    brand: 'Bambu Lab',
+    material: 'PLA Matte',
+    color_name: 'Latte Brown #1 (11800 · Refill)',
+    color_hex: '#D3B7A7',
+    initial_weight_g: 1000,
+    remaining_weight_g: 1000,
+    spool_price: 9.16,
+    created_at: '2026-12-01T00:00:00.000Z',
+  },
+  {
+    id: 'spool-15',
+    code: 'FIL-015',
+    brand: 'Bambu Lab',
+    material: 'PLA Matte',
+    color_name: 'Latte Brown #2 (11800 · Refill)',
+    color_hex: '#D3B7A7',
+    initial_weight_g: 1000,
+    remaining_weight_g: 1000,
+    spool_price: 9.16,
+    created_at: '2026-12-01T00:00:00.000Z',
+  },
+  {
+    id: 'spool-16',
+    code: 'FIL-016',
+    brand: 'Bambu Lab',
+    material: 'PLA Matte',
+    color_name: 'Latte Brown #3 (11800 · Refill)',
+    color_hex: '#D3B7A7',
+    initial_weight_g: 1000,
+    remaining_weight_g: 1000,
+    spool_price: 9.16,
+    created_at: '2026-12-01T00:00:00.000Z',
+  },
+  {
+    id: 'spool-17',
+    code: 'FIL-017',
+    brand: 'Bambu Lab',
+    material: 'PLA Matte',
+    color_name: 'Latte Brown #4 (11800 · Refill)',
+    color_hex: '#D3B7A7',
+    initial_weight_g: 1000,
+    remaining_weight_g: 1000,
+    spool_price: 9.16,
+    created_at: '2026-12-01T00:00:00.000Z',
+  },
+  {
+    id: 'spool-18',
+    code: 'FIL-018',
+    brand: 'Bambu Lab',
+    material: 'PLA Matte',
+    color_name: 'Dark Red #1 (11202 · Refill)',
+    color_hex: '#BB3D43',
+    initial_weight_g: 1000,
+    remaining_weight_g: 1000,
+    spool_price: 9.16,
+    created_at: '2026-12-01T00:00:00.000Z',
+  },
+  {
+    id: 'spool-19',
+    code: 'FIL-019',
+    brand: 'Bambu Lab',
+    material: 'PLA Matte',
+    color_name: 'Dark Red #2 (11202 · Refill)',
+    color_hex: '#BB3D43',
+    initial_weight_g: 1000,
+    remaining_weight_g: 1000,
+    spool_price: 9.16,
+    created_at: '2026-12-01T00:00:00.000Z',
+  },
+  {
+    id: 'spool-20',
+    code: 'FIL-020',
+    brand: 'Bambu Lab',
+    material: 'PETG Matte',
+    color_name: 'White #2 (35100 · Refill)',
+    color_hex: '#F4F4F5',
+    initial_weight_g: 1000,
+    remaining_weight_g: 1000,
+    spool_price: 8.62,
+    created_at: '2026-12-01T00:00:00.000Z',
+  },
+  {
+    id: 'spool-21',
+    code: 'FIL-021',
+    brand: 'Bambu Lab',
+    material: 'PETG Matte',
+    color_name: 'Gray #3 (35102 · Free Gift)',
+    color_hex: '#71717A',
+    initial_weight_g: 1000,
+    remaining_weight_g: 1000,
+    spool_price: 0.0,
+    created_at: '2026-12-01T00:00:00.000Z',
+  },
+];
+
+export const ALL_SEED_SPOOLS: FilamentSpool[] = [
+  ...INITIAL_SPOOLS_SEED,
+  ...BATCH_2026_12_SPOOLS_SEED,
+];
+
+export function sortExpensesByDateDesc(expenses: ExpenseItem[]): ExpenseItem[] {
+  return [...expenses].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function sortSpoolsByCodeAsc(spools: FilamentSpool[]): FilamentSpool[] {
+  return [...spools].sort((a, b) => a.code.localeCompare(b.code));
+}
+
+export function getMissingExpensesToInsert(
+  existing: ExpenseItem[],
+  candidates: ExpenseItem[]
+): ExpenseItem[] {
+  return candidates.filter((candidate) => {
+    const candidateConcept = candidate.concept.trim().toLowerCase();
+    const alreadyExists = existing.some(
+      (ex) =>
+        ex.id === candidate.id ||
+        (ex.date === candidate.date &&
+          ex.concept.trim().toLowerCase() === candidateConcept &&
+          Math.abs(ex.amount_eur - candidate.amount_eur) < 0.005)
+    );
+    return !alreadyExists;
+  });
+}
+
+export function mergeMissingExpenses(
+  existing: ExpenseItem[],
+  candidates: ExpenseItem[]
+): { merged: ExpenseItem[]; added: ExpenseItem[] } {
+  const added = getMissingExpensesToInsert(existing, candidates);
+  if (added.length === 0) {
+    return { merged: existing, added: [] };
+  }
+  return {
+    merged: sortExpensesByDateDesc([...existing, ...added]),
+    added,
+  };
+}
+
+export function getMissingSpoolsToInsert(
+  existing: FilamentSpool[],
+  candidates: FilamentSpool[]
+): FilamentSpool[] {
+  const usedCodes = new Set(existing.map((s) => s.code.trim().toUpperCase()));
+  let maxFilNum = 0;
+  for (const s of existing) {
+    const match = s.code.match(/^FIL-(\d+)$/i);
+    if (match) {
+      const n = parseInt(match[1], 10);
+      if (!Number.isNaN(n) && n > maxFilNum) maxFilNum = n;
+    }
+  }
+
+  const missing: FilamentSpool[] = [];
+  for (const candidate of candidates) {
+    const candidateBrand = candidate.brand.trim().toLowerCase();
+    const candidateMaterial = candidate.material.trim().toLowerCase();
+    const candidateColor = candidate.color_name.trim().toLowerCase();
+
+    const alreadyExists = existing.some(
+      (ex) =>
+        ex.id === candidate.id ||
+        (ex.brand.trim().toLowerCase() === candidateBrand &&
+          ex.material.trim().toLowerCase() === candidateMaterial &&
+          ex.color_name.trim().toLowerCase() === candidateColor)
+    );
+
+    if (alreadyExists) continue;
+
+    let assignedCode = candidate.code;
+    if (usedCodes.has(assignedCode.trim().toUpperCase())) {
+      maxFilNum += 1;
+      assignedCode = `FIL-${String(maxFilNum).padStart(3, '0')}`;
+    } else {
+      const match = assignedCode.match(/^FIL-(\d+)$/i);
+      if (match) {
+        const n = parseInt(match[1], 10);
+        if (!Number.isNaN(n) && n > maxFilNum) maxFilNum = n;
+      }
+    }
+    usedCodes.add(assignedCode.trim().toUpperCase());
+
+    missing.push({ ...candidate, code: assignedCode });
+  }
+
+  return missing;
+}
+
+export function mergeMissingSpools(
+  existing: FilamentSpool[],
+  candidates: FilamentSpool[]
+): { merged: FilamentSpool[]; added: FilamentSpool[] } {
+  const added = getMissingSpoolsToInsert(existing, candidates);
+  if (added.length === 0) {
+    return { merged: existing, added: [] };
+  }
+  return {
+    merged: sortSpoolsByCodeAsc([...existing, ...added]),
+    added,
+  };
+}
+
 const DEFAULT_SETTINGS_SEED: WorkshopSettings = {
   id: 1,
   currency: 'EUR',
@@ -254,8 +584,8 @@ export class DatabaseService {
     return DatabaseService.instance;
   }
 
-  public async init(): Promise<void> {
-    if (this.initialized) return;
+  public async init(force = false): Promise<void> {
+    if (this.initialized && !force) return;
 
     const sqlMod = await getSql();
     if (sqlMod) {
@@ -394,14 +724,14 @@ export class DatabaseService {
           );
         }
 
-        // Seed spools if empty
+        // Seed spools if empty (original 6 spools)
         const spoolsCount = await db.select<Array<{ count: number }>>(
           'SELECT COUNT(*) as count FROM spools;'
         );
         if (!spoolsCount || spoolsCount[0].count === 0) {
           for (const sp of INITIAL_SPOOLS_SEED) {
             await db.execute(
-              `INSERT INTO spools (id, code, brand, material, color_name, color_hex, initial_weight_g, remaining_weight_g, spool_price, created_at)
+              `INSERT OR IGNORE INTO spools (id, code, brand, material, color_name, color_hex, initial_weight_g, remaining_weight_g, spool_price, created_at)
                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10);`,
               [
                 sp.id,
@@ -419,14 +749,41 @@ export class DatabaseService {
           }
         }
 
-        // Seed initial startup expenses if empty (Total CapEx = €564.69)
+        // Idempotently seed December 2026 batch of 15 newly purchased spools
+        // without deleting, overwriting, or duplicating existing spools
+        const existingSpools =
+          (await db.select<FilamentSpool[]>('SELECT * FROM spools;')) || [];
+        const missingSpools = getMissingSpoolsToInsert(
+          existingSpools,
+          BATCH_2026_12_SPOOLS_SEED
+        );
+        for (const sp of missingSpools) {
+          await db.execute(
+            `INSERT OR IGNORE INTO spools (id, code, brand, material, color_name, color_hex, initial_weight_g, remaining_weight_g, spool_price, created_at)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10);`,
+            [
+              sp.id,
+              sp.code,
+              sp.brand,
+              sp.material,
+              sp.color_name,
+              sp.color_hex,
+              sp.initial_weight_g,
+              sp.remaining_weight_g,
+              sp.spool_price,
+              sp.created_at || new Date().toISOString(),
+            ]
+          );
+        }
+
+        // Seed initial startup expenses if empty (Original 6 CapEx = €564.69)
         const expensesCount = await db.select<Array<{ count: number }>>(
           'SELECT COUNT(*) as count FROM expenses;'
         );
         if (!expensesCount || expensesCount[0].count === 0) {
           for (const exp of INITIAL_EXPENSES_SEED) {
             await db.execute(
-              `INSERT INTO expenses (id, date, supplier, concept, category, expense_type, amount_eur, notes)
+              `INSERT OR IGNORE INTO expenses (id, date, supplier, concept, category, expense_type, amount_eur, notes)
                VALUES ($1, $2, $3, $4, $5, $6, $7, $8);`,
               [
                 exp.id,
@@ -440,6 +797,31 @@ export class DatabaseService {
               ]
             );
           }
+        }
+
+        // Idempotently seed November/December 2026 batch of 3 OpEx purchases (+€267.67 -> €832.36 total)
+        // without deleting, overwriting, or duplicating existing expenses
+        const existingExpenses =
+          (await db.select<ExpenseItem[]>('SELECT * FROM expenses;')) || [];
+        const missingExpenses = getMissingExpensesToInsert(
+          existingExpenses,
+          BATCH_2026_12_EXPENSES_SEED
+        );
+        for (const exp of missingExpenses) {
+          await db.execute(
+            `INSERT OR IGNORE INTO expenses (id, date, supplier, concept, category, expense_type, amount_eur, notes)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8);`,
+            [
+              exp.id,
+              exp.date,
+              exp.supplier,
+              exp.concept,
+              exp.category,
+              exp.expense_type,
+              exp.amount_eur,
+              exp.notes || '',
+            ]
+          );
         }
 
         // Seed product templates if empty
@@ -488,21 +870,63 @@ export class DatabaseService {
         JSON.stringify(DEFAULT_SETTINGS_SEED)
       );
     }
-    if (!getStorageItem(STORAGE_KEYS_SQL_FALLBACK.SPOOLS)) {
+
+    const rawSpools = getStorageItem(STORAGE_KEYS_SQL_FALLBACK.SPOOLS);
+    if (!rawSpools) {
       setStorageItem(
         STORAGE_KEYS_SQL_FALLBACK.SPOOLS,
-        JSON.stringify(INITIAL_SPOOLS_SEED)
+        JSON.stringify(sortSpoolsByCodeAsc(ALL_SEED_SPOOLS))
       );
+    } else {
+      try {
+        const parsedSpools = JSON.parse(rawSpools) as FilamentSpool[];
+        if (Array.isArray(parsedSpools)) {
+          const { merged, added } = mergeMissingSpools(
+            parsedSpools,
+            BATCH_2026_12_SPOOLS_SEED
+          );
+          if (added.length > 0) {
+            setStorageItem(
+              STORAGE_KEYS_SQL_FALLBACK.SPOOLS,
+              JSON.stringify(merged)
+            );
+          }
+        }
+      } catch {
+        // leave existing storage untouched on parse error
+      }
     }
+
     if (!getStorageItem(STORAGE_KEYS_SQL_FALLBACK.HISTORY)) {
       setStorageItem(STORAGE_KEYS_SQL_FALLBACK.HISTORY, JSON.stringify([]));
     }
-    if (!getStorageItem(STORAGE_KEYS_SQL_FALLBACK.EXPENSES)) {
+
+    const rawExpenses = getStorageItem(STORAGE_KEYS_SQL_FALLBACK.EXPENSES);
+    if (!rawExpenses) {
       setStorageItem(
         STORAGE_KEYS_SQL_FALLBACK.EXPENSES,
-        JSON.stringify(INITIAL_EXPENSES_SEED)
+        JSON.stringify(sortExpensesByDateDesc(ALL_SEED_EXPENSES))
       );
+    } else {
+      try {
+        const parsedExpenses = JSON.parse(rawExpenses) as ExpenseItem[];
+        if (Array.isArray(parsedExpenses)) {
+          const { merged, added } = mergeMissingExpenses(
+            parsedExpenses,
+            BATCH_2026_12_EXPENSES_SEED
+          );
+          if (added.length > 0) {
+            setStorageItem(
+              STORAGE_KEYS_SQL_FALLBACK.EXPENSES,
+              JSON.stringify(merged)
+            );
+          }
+        }
+      } catch {
+        // leave existing storage untouched on parse error
+      }
     }
+
     if (!getStorageItem(STORAGE_KEYS_SQL_FALLBACK.TEMPLATES)) {
       setStorageItem(
         STORAGE_KEYS_SQL_FALLBACK.TEMPLATES,
@@ -596,7 +1020,7 @@ export class DatabaseService {
     } catch {
       // ignore
     }
-    return INITIAL_SPOOLS_SEED;
+    return sortSpoolsByCodeAsc(ALL_SEED_SPOOLS);
   }
 
   public async addSpool(spool: FilamentSpool): Promise<void> {
@@ -753,7 +1177,7 @@ export class DatabaseService {
     } catch {
       // ignore
     }
-    return INITIAL_EXPENSES_SEED;
+    return sortExpensesByDateDesc(ALL_SEED_EXPENSES);
   }
 
   public async addExpense(expense: ExpenseItem): Promise<void> {
