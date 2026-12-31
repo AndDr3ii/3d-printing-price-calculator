@@ -62,7 +62,7 @@ export const INITIAL_EXPENSES_SEED: ExpenseItem[] = [
     supplier: 'Bambu Lab EU',
     concept: '6x Bambu PETG Matte 1kg Spools',
     category: 'Materials',
-    expense_type: 'CapEx',
+    expense_type: 'OpEx',
     amount_eur: 61.4,
     notes: 'Initial material stock (6kg @ ~€10.23/kg)',
   },
@@ -143,9 +143,35 @@ export const BATCH_2026_12_EXPENSES_SEED: ExpenseItem[] = [
   },
 ];
 
+export const BATCH_2026_12_ALIEXPRESS_EXPENSES_SEED: ExpenseItem[] = [
+  {
+    id: 'exp-10',
+    date: '2026-12-03',
+    supplier: 'AliExpress (YOOPAI Global Store)',
+    concept: 'YOOPAI 3D Printer Enclosure Tent (Black A1, with LED)',
+    category: 'Machinery',
+    expense_type: 'CapEx',
+    amount_eur: 46.59,
+    notes:
+      'Order 3078732860405671. Dust & cat protection enclosure for Bambu Lab A1 (shipped from Germany)',
+  },
+  {
+    id: 'exp-11',
+    date: '2026-12-17',
+    supplier: 'AliExpress (KEETOGETHER Store)',
+    concept: 'Silicone Foam Round Cord 1.5mm x 5m (x2 — 10m total)',
+    category: 'Materials',
+    expense_type: 'OpEx',
+    amount_eur: 10.59,
+    notes:
+      'Order 3078774522375671. Intended for AMS enclosure sealing (unused/failed test); repurposable as gaskets or anti-slip base strips for 3D printed products',
+  },
+];
+
 export const ALL_SEED_EXPENSES: ExpenseItem[] = [
   ...INITIAL_EXPENSES_SEED,
   ...BATCH_2026_12_EXPENSES_SEED,
+  ...BATCH_2026_12_ALIEXPRESS_EXPENSES_SEED,
 ];
 
 const INITIAL_TEMPLATES_SEED: ProductTemplate[] = [
@@ -776,7 +802,7 @@ export class DatabaseService {
           );
         }
 
-        // Seed initial startup expenses if empty (Original 6 CapEx = €564.69)
+        // Seed initial startup expenses if empty (Original 6: €503.29 CapEx + €61.40 OpEx = €564.69)
         const expensesCount = await db.select<Array<{ count: number }>>(
           'SELECT COUNT(*) as count FROM expenses;'
         );
@@ -799,14 +825,19 @@ export class DatabaseService {
           }
         }
 
-        // Idempotently seed November/December 2026 batch of 3 OpEx purchases (+€267.67 -> €832.36 total)
+        // Reclassify exp-2 (6x Bambu PETG Matte 1kg Spools, €61.40) from CapEx to OpEx
+        await db.execute(
+          `UPDATE expenses SET expense_type = 'OpEx' WHERE id = 'exp-2' AND expense_type = 'CapEx';`
+        );
+
+        // Idempotently seed Nov/Dec 2026 purchase batches (+€267.67 and +€57.18 -> €889.54 total: €549.88 CapEx / €339.66 OpEx)
         // without deleting, overwriting, or duplicating existing expenses
         const existingExpenses =
           (await db.select<ExpenseItem[]>('SELECT * FROM expenses;')) || [];
-        const missingExpenses = getMissingExpensesToInsert(
-          existingExpenses,
-          BATCH_2026_12_EXPENSES_SEED
-        );
+        const missingExpenses = getMissingExpensesToInsert(existingExpenses, [
+          ...BATCH_2026_12_EXPENSES_SEED,
+          ...BATCH_2026_12_ALIEXPRESS_EXPENSES_SEED,
+        ]);
         for (const exp of missingExpenses) {
           await db.execute(
             `INSERT OR IGNORE INTO expenses (id, date, supplier, concept, category, expense_type, amount_eur, notes)
@@ -911,11 +942,19 @@ export class DatabaseService {
       try {
         const parsedExpenses = JSON.parse(rawExpenses) as ExpenseItem[];
         if (Array.isArray(parsedExpenses)) {
-          const { merged, added } = mergeMissingExpenses(
-            parsedExpenses,
-            BATCH_2026_12_EXPENSES_SEED
-          );
-          if (added.length > 0) {
+          let reclassified = false;
+          const migratedExpenses = parsedExpenses.map((exp) => {
+            if (exp.id === 'exp-2' && exp.expense_type === 'CapEx') {
+              reclassified = true;
+              return { ...exp, expense_type: 'OpEx' as const };
+            }
+            return exp;
+          });
+          const { merged, added } = mergeMissingExpenses(migratedExpenses, [
+            ...BATCH_2026_12_EXPENSES_SEED,
+            ...BATCH_2026_12_ALIEXPRESS_EXPENSES_SEED,
+          ]);
+          if (reclassified || added.length > 0) {
             setStorageItem(
               STORAGE_KEYS_SQL_FALLBACK.EXPENSES,
               JSON.stringify(merged)
