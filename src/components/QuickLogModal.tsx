@@ -118,20 +118,20 @@ export function QuickLogModal({
         <form onSubmit={handleSubmit} className="modal-body">
           {/* Live Summary Banner */}
           <div className="modal-summary-banner">
-            <div className="modal-banner-item">
+            <div className="modal-banner-col">
               <span className="modal-banner-label">Exact Deduction</span>
               <strong className="modal-banner-val font-mono text-warning">
                 -{exactGrams} g
               </strong>
             </div>
-            <div className="modal-banner-item">
+            <div className="modal-banner-col">
               <span className="modal-banner-label">Material Cost</span>
               <strong className="modal-banner-val font-mono">
                 {currencySymbol}
                 {estimatedMaterialCost.toFixed(2)}
               </strong>
             </div>
-            <div className="modal-banner-item">
+            <div className="modal-banner-col">
               <span className="modal-banner-label">Revenue</span>
               <strong className="modal-banner-val font-mono text-muted">
                 {currencySymbol}0.00
@@ -160,14 +160,14 @@ export function QuickLogModal({
           </div>
 
           {/* Spool & Grams Used */}
-          <div className="field-grid-2">
+          <div className="field-grid-2 quick-log-spool-row">
             <div className="field-group">
               <label htmlFor="quick-log-spool" className="field-label">
                 Filament Spool
               </label>
               <select
                 id="quick-log-spool"
-                className="field-select"
+                className="field-select quick-log-spool-select"
                 value={selectedSpoolId}
                 onChange={(e) => setSelectedSpoolId(e.target.value)}
                 required

@@ -63,6 +63,7 @@
 }
 
 [data-theme='dark'] {
+  color-scheme: dark;
   /* Apple Dark Mode Palette (macOS Sequoia / iOS 18 Dark) */
   --bg-page: #000000;
   --bg-card: rgba(28, 28, 30, 0.85);
@@ -683,6 +684,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
+  min-width: 0;
 }
 
 .field-label-row {
@@ -751,6 +753,20 @@ body {
   background-repeat: no-repeat;
   background-position: right 0.9rem center;
   padding-right: 2.2rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Prevent WebView2 / Chromium autofill from turning dark-mode inputs white */
+.field-input:-webkit-autofill,
+.field-input:-webkit-autofill:hover,
+.field-input:-webkit-autofill:focus,
+.field-select:-webkit-autofill {
+  -webkit-text-fill-color: var(--text-primary);
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-input) inset;
+  box-shadow: 0 0 0 1000px var(--bg-input) inset;
+  transition: background-color 9999s ease-in-out 0s;
 }
 
 .input-affix {
@@ -1962,17 +1978,18 @@ body {
 .modal-summary-banner {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 0.75rem;
+  gap: 16px;
   background: var(--bg-subtle);
   border-radius: var(--radius-md);
-  padding: 0.85rem 1rem;
+  padding: 0.95rem 1.15rem;
   border: 1px solid var(--border-color);
 }
 
 .modal-banner-col {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.25rem;
+  min-width: 0;
 }
 
 .modal-banner-label {
@@ -1981,12 +1998,39 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .modal-banner-val {
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.modal-body .field-input,
+.modal-body .field-select {
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+
+.modal-body .field-input:focus,
+.modal-body .field-select:focus {
+  background-color: var(--bg-input-focus);
+  border-color: var(--accent);
+}
+
+.quick-log-spool-row {
+  grid-template-columns: minmax(0, 1.8fr) minmax(140px, 1fr);
+}
+
+.quick-log-spool-select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 /* =========================================
@@ -2153,21 +2197,31 @@ body {
 }
 
 .confirm-cancel-btn {
-  padding: 8px 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  height: 40px;
+  padding: 0 20px;
   border-radius: 10px;
   font-size: 0.85rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .confirm-delete-btn,
 .btn-danger {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 8px 16px;
+  min-height: 40px;
+  height: 40px;
+  padding: 0 20px;
   border-radius: 10px;
   font-size: 0.85rem;
   font-weight: 600;
+  white-space: nowrap;
   background: #dc2626;
   color: #ffffff;
   border: 1px solid #b91c1c;
@@ -3535,7 +3589,8 @@ body {
   }
 
   .field-grid-2,
-  .field-grid-3 {
+  .field-grid-3,
+  .quick-log-spool-row {
     grid-template-columns: 1fr;
   }
 
