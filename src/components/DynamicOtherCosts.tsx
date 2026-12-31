@@ -1,4 +1,4 @@
-import { Plus, Trash2 } from 'lucide-react';
+import { Pin, Plus, Trash2 } from 'lucide-react';
 import type { CurrencyCode, ExtraCostItem } from '../types/calculator';
 import { CURRENCIES } from '../constants/defaults';
 import { Tooltip } from './Tooltip';
@@ -43,6 +43,14 @@ export function DynamicOtherCosts({
     );
   };
 
+  const handleTogglePin = (id: string) => {
+    onChange(
+      items.map((item) =>
+        item.id === id ? { ...item, pinned: !item.pinned } : item
+      )
+    );
+  };
+
   const handleDeleteItem = (id: string) => {
     onChange(items.filter((item) => item.id !== id));
   };
@@ -53,7 +61,7 @@ export function DynamicOtherCosts({
         <div className="field-label-row">
           <label className="field-label">Other Costs &amp; Non-printed Hardware</label>
           <Tooltip
-            text="Add any non-printed items per part: packaging, magnets, threaded brass inserts, screws, bearings, glue, or assembly hardware."
+            text="Add any non-printed items per part: packaging, magnets, threaded brass inserts, screws, bearings, glue, or assembly hardware. Click the pin icon to keep recurring items after logging a job."
             label="Info about other costs"
           />
         </div>
@@ -98,6 +106,24 @@ export function DynamicOtherCosts({
                   }
                 />
               </div>
+              <button
+                type="button"
+                className={`btn-pin-row ${item.pinned ? 'is-pinned' : ''}`}
+                aria-label={
+                  item.pinned
+                    ? `Unpin ${item.name || 'item'} (currently kept across resets)`
+                    : `Pin ${item.name || 'item'} to keep across resets`
+                }
+                aria-pressed={Boolean(item.pinned)}
+                title={
+                  item.pinned
+                    ? 'Pinned recurring item (kept after job reset)'
+                    : 'Pin to keep across job resets'
+                }
+                onClick={() => handleTogglePin(item.id)}
+              >
+                <Pin size={15} />
+              </button>
               <button
                 type="button"
                 className="btn-trash-row"

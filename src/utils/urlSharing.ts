@@ -92,6 +92,7 @@ export function sanitizeLoadedState(
         id: typeof item.id === 'string' ? item.id : `item-${idx}-${Date.now()}`,
         name: typeof item.name === 'string' ? item.name : '',
         cost: safeNum(item.cost, 0),
+        ...(typeof item.pinned === 'boolean' ? { pinned: item.pinned } : {}),
       }));
   }
 

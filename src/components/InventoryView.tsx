@@ -6,6 +6,7 @@ import {
   DollarSign,
   Download,
   Edit2,
+  FlaskConical,
   Package,
   Plus,
   Scale,
@@ -16,12 +17,14 @@ import {
 import { useMemo, useRef, useState } from 'react';
 import { CURRENCIES } from '../constants/defaults';
 import { ConfirmDeleteModal } from './ConfirmDeleteModal';
+import { QuickLogModal } from './QuickLogModal';
 import type {
   CurrencyCode,
   ExpenseItem,
   ExpenseType,
   FilamentSpool,
   JobHistoryRecord,
+  MulticolorDeductionRecord,
 } from '../types/calculator';
 
 interface InventoryViewProps {
@@ -32,6 +35,10 @@ interface InventoryViewProps {
   onAddSpool: (spool: FilamentSpool) => Promise<void>;
   onUpdateSpool: (spool: FilamentSpool) => Promise<void>;
   onDeleteSpool: (id: string) => Promise<void>;
+  onQuickLog: (
+    record: JobHistoryRecord,
+    deductions: MulticolorDeductionRecord[]
+  ) => Promise<void>;
   onDeleteHistoryItem: (id: string) => Promise<void>;
   onAddExpense: (expense: ExpenseItem) => Promise<void>;
   onDeleteExpense: (id: string) => Promise<void>;
@@ -47,6 +54,7 @@ export function InventoryView({
   onAddSpool,
   onUpdateSpool,
   onDeleteSpool,
+  onQuickLog,
   onDeleteHistoryItem,
   onAddExpense,
   onDeleteExpense,
@@ -127,6 +135,7 @@ export function InventoryView({
   const [spoolToDelete, setSpoolToDelete] = useState<FilamentSpool | null>(null);
   const [expenseToDelete, setExpenseToDelete] = useState<ExpenseItem | null>(null);
   const [historyItemToDelete, setHistoryItemToDelete] = useState<JobHistoryRecord | null>(null);
+  const [isQuickLogModalOpen, setIsQuickLogModalOpen] = useState(false);
 
   const openAddSpoolModal = () => {
     let maxNum = 0;
@@ -667,15 +676,25 @@ export function InventoryView({
               </p>
             </div>
           </div>
-          {history.length > 0 && (
+          <div className="inventory-header-actions">
             <button
               type="button"
               className="btn-secondary"
-              onClick={handleExportCSV}
+              onClick={() => setIsQuickLogModalOpen(true)}
+              disabled={spools.length === 0}
             >
-              <Download size={15} /> Export CSV
+              <FlaskConical size={15} /> + Quick Log (Test / Fail)
             </button>
-          )}
+            {history.length > 0 && (
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={handleExportCSV}
+              >
+                <Download size={15} /> Export CSV
+              </button>
+            )}
+          </div>
         </div>
 
         {history.length === 0 ? (
@@ -1093,6 +1112,17 @@ export function InventoryView({
             </form>
           </div>
         </div>
+      )}
+
+      {/* Quick Calibration / Failed Print Logger Modal */}
+      {isQuickLogModalOpen && (
+        <QuickLogModal
+          isOpen={isQuickLogModalOpen}
+          onClose={() => setIsQuickLogModalOpen(false)}
+          spools={spools}
+          currency={currency}
+          onConfirm={onQuickLog}
+        />
       )}
 
       {/* Confirm Delete Spool Modal */}

@@ -892,9 +892,33 @@ body {
 
 .dynamic-cost-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 130px 36px;
+  grid-template-columns: minmax(0, 1fr) 130px 36px 36px;
   gap: 0.5rem;
   align-items: center;
+}
+
+.btn-pin-row {
+  width: 36px;
+  height: 44px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-apple);
+}
+
+.btn-pin-row:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.btn-pin-row.is-pinned {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
 }
 
 .btn-apple-secondary-sm {
@@ -2679,6 +2703,95 @@ body {
   border: 1px solid var(--border-color);
   background: transparent;
   cursor: pointer;
+}
+
+.segmented-toggle-row-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.text-warning {
+  color: #f59e0b;
+}
+
+/* =========================================
+   AUTO-UPDATE MODAL (APPLE-INSPIRED)
+   ========================================= */
+.update-modal-card {
+  max-width: 460px;
+}
+
+.modal-icon-badge.update-badge {
+  background: rgba(59, 130, 246, 0.14);
+  color: #3b82f6;
+}
+
+.update-notes-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.update-notes-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.update-notes-text {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+}
+
+.update-safety-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  color: #10b981;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.update-safety-note code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+}
+
+.update-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.update-progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.update-progress-fill {
+  background: var(--accent);
+}
+
+.update-error-text {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #ef4444;
 }
 
 /* =========================================

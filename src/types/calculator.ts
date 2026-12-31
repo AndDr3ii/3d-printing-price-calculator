@@ -13,6 +13,7 @@ export interface ExtraCostItem {
   id: string;
   name: string;
   cost: number;
+  pinned?: boolean;
 }
 
 export interface CalculatorState {
@@ -138,6 +139,7 @@ export interface WorkshopSettings {
   daily_usage_hours: number;
   roi_years: number;
   repair_pct: number;
+  pinned_other_costs_json?: string;
 }
 
 export interface FilamentSpool {
@@ -155,6 +157,7 @@ export interface FilamentSpool {
 
 export type RecordType = 'sale' | 'print_only';
 export type SalesChannel = 'Vinted' | 'Wallapop' | 'Etsy' | 'Direct' | 'Internal' | 'Other';
+export type QuickLogType = 'Calibration Test' | 'Failed Print' | 'Internal / Personal';
 
 export interface MulticolorDeductionRecord {
   spool_id: string;

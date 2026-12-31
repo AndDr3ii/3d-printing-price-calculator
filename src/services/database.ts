@@ -633,9 +633,19 @@ export class DatabaseService {
             printer_power_w REAL NOT NULL,
             daily_usage_hours REAL NOT NULL,
             roi_years REAL NOT NULL,
-            repair_pct REAL NOT NULL
+            repair_pct REAL NOT NULL,
+            pinned_other_costs_json TEXT
           );
         `);
+
+        // Migration safety: ensure pinned_other_costs_json column exists
+        try {
+          await db.execute(
+            'ALTER TABLE settings ADD COLUMN pinned_other_costs_json TEXT;'
+          );
+        } catch {
+          // column already exists
+        }
 
         // 2. Create spools table
         await db.execute(`
@@ -1006,8 +1016,8 @@ export class DatabaseService {
       try {
         const db = await sqlMod.default.load(DB_PATH);
         await db.execute(
-          `INSERT OR REPLACE INTO settings (id, currency, electricity_rate, labor_rate, packaging_cost, default_markup, failure_buffer, selected_printer_id, printer_price, printer_power_w, daily_usage_hours, roi_years, repair_pct)
-           VALUES (1, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12);`,
+          `INSERT OR REPLACE INTO settings (id, currency, electricity_rate, labor_rate, packaging_cost, default_markup, failure_buffer, selected_printer_id, printer_price, printer_power_w, daily_usage_hours, roi_years, repair_pct, pinned_other_costs_json)
+           VALUES (1, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13);`,
           [
             s.currency,
             s.electricity_rate,
@@ -1021,6 +1031,7 @@ export class DatabaseService {
             s.daily_usage_hours,
             s.roi_years,
             s.repair_pct,
+            s.pinned_other_costs_json ?? null,
           ]
         );
       } catch (err) {
@@ -1732,8 +1743,8 @@ export class DatabaseService {
         await db.execute('DELETE FROM settings;');
         const s = backup.settings;
         await db.execute(
-          `INSERT INTO settings (id, currency, electricity_rate, labor_rate, packaging_cost, default_markup, failure_buffer, selected_printer_id, printer_price, printer_power_w, daily_usage_hours, roi_years, repair_pct)
-           VALUES (1, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12);`,
+          `INSERT INTO settings (id, currency, electricity_rate, labor_rate, packaging_cost, default_markup, failure_buffer, selected_printer_id, printer_price, printer_power_w, daily_usage_hours, roi_years, repair_pct, pinned_other_costs_json)
+           VALUES (1, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13);`,
           [
             s.currency,
             s.electricity_rate,
@@ -1747,6 +1758,7 @@ export class DatabaseService {
             s.daily_usage_hours,
             s.roi_years,
             s.repair_pct,
+            s.pinned_other_costs_json ?? null,
           ]
         );
 
@@ -1885,6 +1897,31 @@ export function applyWorkshopSettingsToCalculatorState(
   state: CalculatorState,
   settings: WorkshopSettings
 ): CalculatorState {
+  let nextOtherCosts = state.otherCosts;
+  if (settings.pinned_other_costs_json) {
+    try {
+      const parsed = JSON.parse(settings.pinned_other_costs_json);
+      if (Array.isArray(parsed)) {
+        nextOtherCosts = parsed
+          .filter((item) => item && typeof item === 'object')
+          .map((item, idx) => ({
+            id: typeof item.id === 'string' ? item.id : `pinned-${idx}`,
+            name: typeof item.name === 'string' ? item.name : '',
+            cost: Number.isFinite(Number(item.cost)) ? Number(item.cost) : 0,
+            pinned: true,
+          }));
+      }
+    } catch {
+      nextOtherCosts = [
+        { id: 'item-1', name: 'Packaging & Box', cost: settings.packaging_cost },
+      ];
+    }
+  } else {
+    nextOtherCosts = [
+      { id: 'item-1', name: 'Packaging & Box', cost: settings.packaging_cost },
+    ];
+  }
+
   return {
     ...state,
     currency: settings.currency,
@@ -1897,17 +1934,23 @@ export function applyWorkshopSettingsToCalculatorState(
     dailyCommercialUsageHours: settings.daily_usage_hours,
     investmentReturnYears: settings.roi_years,
     repairCostPercent: settings.repair_pct,
-    otherCosts: [
-      { id: 'item-1', name: 'Packaging & Box', cost: settings.packaging_cost },
-    ],
+    otherCosts: nextOtherCosts,
   };
 }
 
 export function extractWorkshopSettingsFromCalculatorState(
   state: CalculatorState
 ): WorkshopSettings {
+  const pinnedCosts = Array.isArray(state.otherCosts)
+    ? state.otherCosts
+        .filter((item) => item.pinned === true)
+        .map((item) => ({ ...item, pinned: true }))
+    : [];
+
   const packagingCost =
-    Array.isArray(state.otherCosts) && state.otherCosts.length > 0
+    pinnedCosts.length > 0
+      ? pinnedCosts[0].cost
+      : Array.isArray(state.otherCosts) && state.otherCosts.length > 0
       ? state.otherCosts[0].cost
       : 0.5;
 
@@ -1924,5 +1967,6 @@ export function extractWorkshopSettingsFromCalculatorState(
     daily_usage_hours: state.dailyCommercialUsageHours,
     roi_years: state.investmentReturnYears,
     repair_pct: state.repairCostPercent,
+    pinned_other_costs_json: JSON.stringify(pinnedCosts),
   };
 }

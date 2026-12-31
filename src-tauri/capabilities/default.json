@@ -48,6 +48,8 @@
     {
       "identifier": "fs:allow-exists",
       "allow": [{ "path": "$DOCUMENT/**" }]
-    }
+    },
+    "updater:default",
+    "process:default"
   ]
 }

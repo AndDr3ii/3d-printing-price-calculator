@@ -27,6 +27,7 @@ import { PrintInvoice } from './components/PrintInvoice';
 import { ProfileManager } from './components/ProfileManager';
 import { SummaryDashboard } from './components/SummaryDashboard';
 import { Tooltip } from './components/Tooltip';
+import { UpdateModal } from './components/UpdateModal';
 import {
   BUILTIN_PRINTER_PRESETS,
   CURRENCIES,
@@ -44,6 +45,11 @@ import {
   applyWorkshopSettingsToCalculatorState,
   extractWorkshopSettingsFromCalculatorState,
 } from './services/database';
+import {
+  checkForAppUpdate,
+  downloadAndInstallAppUpdate,
+  type AvailableUpdateInfo,
+} from './services/updaterService';
 import type {
   CalculatorState,
   CurrencyCode,
@@ -56,12 +62,14 @@ import type {
   MaterialProfile,
   PrinterProfile,
   ProductTemplate,
+  WorkshopSettings,
 } from './types/calculator';
 import {
   calculatePrintPrice,
   formatCurrency,
   formatDuration,
 } from './utils/calculations';
+import { resetJobOnlyState } from './utils/jobReset';
 import {
   clearUrlState,
   deserializeStateFromUrl,
@@ -129,12 +137,20 @@ export function App() {
   // Database & Inventory State
   const [activeTab, setActiveTab] = useState<'calculator' | 'inventory'>('calculator');
   const [isLogModalOpen, setIsLogModalOpen] = useState(false);
+  const [uploadResetKey, setUploadResetKey] = useState(0);
+  const [savedSettings, setSavedSettings] = useState<WorkshopSettings | null>(null);
   const [spools, setSpools] = useState<FilamentSpool[]>([]);
   const [history, setHistory] = useState<JobHistoryRecord[]>([]);
   const [expenses, setExpenses] = useState<ExpenseItem[]>([]);
   const [productTemplates, setProductTemplates] = useState<ProductTemplate[]>([]);
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>('');
   const [recipeToDelete, setRecipeToDelete] = useState<ProductTemplate | null>(null);
+
+  // Auto-updater state
+  const [availableUpdate, setAvailableUpdate] = useState<AvailableUpdateInfo | null>(null);
+  const [isUpdatingApp, setIsUpdatingApp] = useState(false);
+  const [updateProgress, setUpdateProgress] = useState<number | null>(null);
+  const [updateError, setUpdateError] = useState<string | null>(null);
 
   // Save Template Modal State
   const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
@@ -176,9 +192,15 @@ export function App() {
         setHistory(loadedHistory);
         setExpenses(loadedExpenses);
         setProductTemplates(loadedTemplates);
+        setSavedSettings(dbSettings);
 
         // Perform silent daily rotating backup
         performSilentRotatingBackup();
+
+        // Silently check GitHub Releases for app updates in Tauri desktop builds
+        checkForAppUpdate().then((update) => {
+          if (update) setAvailableUpdate(update);
+        });
 
         // If no URL serialized state and no local state saved, seed from workshop settings
         const urlHasState = Boolean(deserializeStateFromUrl());
@@ -331,6 +353,7 @@ export function App() {
     try {
       const settings = extractWorkshopSettingsFromCalculatorState(state);
       await DatabaseService.getInstance().saveSettings(settings);
+      setSavedSettings(settings);
       showToast('Workshop defaults saved!');
     } catch (err) {
       console.error('Failed to save defaults:', err);
@@ -772,7 +795,7 @@ export function App() {
                   />
                 </div>
 
-                <GCodeUpload onAutofill={handleGCodeAutofill} />
+                <GCodeUpload key={uploadResetKey} onAutofill={handleGCodeAutofill} />
               </div>
             </section>
 
@@ -1386,6 +1409,35 @@ export function App() {
               setSpools(updated);
               showToast('Spool deleted');
             }}
+            onQuickLog={async (jobRecord, deductions) => {
+              await DatabaseService.getInstance().logJob(jobRecord);
+
+              const spoolDeductions = deductions
+                .filter((d) => d.spool_id)
+                .map((d) => ({
+                  spoolId: d.spool_id,
+                  grams: d.grams_used,
+                }));
+
+              if (spoolDeductions.length > 0) {
+                await DatabaseService.getInstance().deductMultipleSpools(
+                  spoolDeductions
+                );
+              }
+
+              const [updatedSpools, updatedHistory] = await Promise.all([
+                DatabaseService.getInstance().getSpools(),
+                DatabaseService.getInstance().getHistory(),
+              ]);
+              setSpools(updatedSpools);
+              setHistory(updatedHistory);
+
+              performSilentRotatingBackup(true);
+
+              showToast(
+                `Logged ${jobRecord.project_name} (-${jobRecord.grams_used}g from ${jobRecord.spool_code || 'spool'})`
+              );
+            }}
             onDeleteHistoryItem={async (id) => {
               await DatabaseService.getInstance().deleteHistoryItem(id);
               const [updatedSpools, updatedHistory] = await Promise.all([
@@ -1415,44 +1467,55 @@ export function App() {
       )}
 
       {/* Log Print / Sale Modal */}
-      <LogPrintModal
-        isOpen={isLogModalOpen}
-        onClose={() => setIsLogModalOpen(false)}
-        state={state}
-        result={result}
-        spools={spools}
-        onConfirm={async (jobRecord, deductions) => {
-          await DatabaseService.getInstance().logJob(jobRecord);
+      {isLogModalOpen && (
+        <LogPrintModal
+          isOpen={isLogModalOpen}
+          onClose={() => setIsLogModalOpen(false)}
+          state={state}
+          result={result}
+          spools={spools}
+          onConfirm={async (jobRecord, deductions) => {
+            await DatabaseService.getInstance().logJob(jobRecord);
 
-          // Deduct stock for each spool simultaneously
-          const spoolDeductions = deductions
-            .filter((d) => d.spool_id)
-            .map((d) => ({
-              spoolId: d.spool_id,
-              grams: d.grams_used,
-            }));
+            // Deduct stock for each spool simultaneously
+            const spoolDeductions = deductions
+              .filter((d) => d.spool_id)
+              .map((d) => ({
+                spoolId: d.spool_id,
+                grams: d.grams_used,
+              }));
 
-          if (spoolDeductions.length > 0) {
-            await DatabaseService.getInstance().deductMultipleSpools(
-              spoolDeductions
+            if (spoolDeductions.length > 0) {
+              await DatabaseService.getInstance().deductMultipleSpools(
+                spoolDeductions
+              );
+            }
+
+            const [updatedSpools, updatedHistory, dbSettings] = await Promise.all([
+              DatabaseService.getInstance().getSpools(),
+              DatabaseService.getInstance().getHistory(),
+              DatabaseService.getInstance().getSettings(),
+            ]);
+            setSpools(updatedSpools);
+            setHistory(updatedHistory);
+            setSavedSettings(dbSettings);
+
+            // Smart "Reset Job Only": preserve workshop settings, selected spool, & pinned recurring costs
+            setState((prev) =>
+              resetJobOnlyState(prev, dbSettings ?? savedSettings)
             );
-          }
+            setUploadResetKey((k) => k + 1);
+            setSelectedTemplateId('');
 
-          const [updatedSpools, updatedHistory] = await Promise.all([
-            DatabaseService.getInstance().getSpools(),
-            DatabaseService.getInstance().getHistory(),
-          ]);
-          setSpools(updatedSpools);
-          setHistory(updatedHistory);
+            // Trigger automatic silent backup after logging
+            performSilentRotatingBackup(true);
 
-          // Trigger automatic silent backup after logging
-          performSilentRotatingBackup(true);
-
-          showToast(
-            `Logged job & deducted stock across ${deductions.length} spool(s)!`
-          );
-        }}
-      />
+            showToast(
+              `Logged job & deducted stock across ${deductions.length} spool(s)!`
+            );
+          }}
+        />
+      )}
 
       {/* Save Product Template / Recipe Modal */}
       {isTemplateModalOpen && (
@@ -1544,6 +1607,39 @@ export function App() {
           }
         }}
         onClose={() => setRecipeToDelete(null)}
+      />
+
+      {/* Auto-Update Available Modal */}
+      <UpdateModal
+        updateInfo={availableUpdate}
+        isUpdating={isUpdatingApp}
+        downloadProgress={updateProgress}
+        errorMessage={updateError}
+        onDismiss={() => {
+          if (availableUpdate?.update) {
+            availableUpdate.update.close().catch(() => {});
+          }
+          setAvailableUpdate(null);
+          setUpdateError(null);
+          setUpdateProgress(null);
+        }}
+        onUpdateNow={async () => {
+          if (!availableUpdate) return;
+          setIsUpdatingApp(true);
+          setUpdateError(null);
+          setUpdateProgress(0);
+          try {
+            await downloadAndInstallAppUpdate(
+              availableUpdate.update,
+              (pct) => setUpdateProgress(pct)
+            );
+          } catch (err) {
+            setUpdateError(
+              err instanceof Error ? err.message : 'Failed to install update.'
+            );
+            setIsUpdatingApp(false);
+          }
+        }}
       />
 
       {/* Floating Toast Notification */}
