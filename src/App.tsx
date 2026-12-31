@@ -1511,7 +1511,9 @@ export function App() {
             performSilentRotatingBackup(true);
 
             showToast(
-              `Logged job & deducted stock across ${deductions.length} spool(s)!`
+              deductions.length === 0
+                ? 'Logged sale from existing stock (0g deducted)!'
+                : `Logged job & deducted stock across ${deductions.length} spool(s)!`
             );
           }}
         />

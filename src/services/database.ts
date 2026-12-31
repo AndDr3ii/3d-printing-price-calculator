@@ -1155,7 +1155,7 @@ export class DatabaseService {
     const target = spools.find((s) => s.id === spoolId);
     if (!target) return;
 
-    const newWeight = Math.max(0, Math.round((target.remaining_weight_g - gramsToDeduct) * 10) / 10);
+    const newWeight = Math.max(0, Math.round((target.remaining_weight_g - gramsToDeduct) * 100) / 100);
     const updated = { ...target, remaining_weight_g: newWeight };
     await this.updateSpool(updated);
   }
@@ -1172,7 +1172,7 @@ export class DatabaseService {
       if (spool) {
         const newWeight = Math.max(
           0,
-          Math.round((spool.remaining_weight_g - d.grams) * 10) / 10
+          Math.round((spool.remaining_weight_g - d.grams) * 100) / 100
         );
         const updated = { ...spool, remaining_weight_g: newWeight };
         await this.updateSpool(updated);
@@ -1612,7 +1612,7 @@ export class DatabaseService {
         const maxWeight = spool.initial_weight_g || 1000;
         const newWeight = Math.min(
           maxWeight,
-          Math.round(((spool.remaining_weight_g ?? 0) + r.grams) * 10) / 10
+          Math.round(((spool.remaining_weight_g ?? 0) + r.grams) * 100) / 100
         );
         const updated = { ...spool, remaining_weight_g: newWeight };
         await this.updateSpool(updated);
@@ -1835,12 +1835,16 @@ export class DatabaseService {
         await db.execute('DELETE FROM jobs_history;');
         if (Array.isArray(backup.jobs_history)) {
           for (const job of backup.jobs_history) {
-            const deductionsJson = job.multicolor_deductions
+            const deductionsJson = job.deductions_json
+              ? job.deductions_json
+              : job.deductions
+              ? JSON.stringify(job.deductions)
+              : job.multicolor_deductions
               ? JSON.stringify(job.multicolor_deductions)
-              : null;
+              : '[]';
             await db.execute(
-              `INSERT INTO jobs_history (id, date, project_name, spool_id, grams_used, print_minutes, quantity, production_cost, selling_price, net_profit, record_type, sales_channel, notes, multicolor_deductions_json)
-               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14);`,
+              `INSERT INTO jobs_history (id, date, project_name, spool_id, grams_used, print_minutes, quantity, production_cost, selling_price, net_profit, record_type, sales_channel, notes, deductions_json, multicolor_deductions_json)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15);`,
               [
                 job.id,
                 job.date,
@@ -1855,6 +1859,7 @@ export class DatabaseService {
                 job.record_type,
                 job.sales_channel,
                 job.notes || '',
+                deductionsJson,
                 deductionsJson,
               ]
             );

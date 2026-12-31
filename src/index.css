@@ -2033,6 +2033,146 @@ body {
   white-space: nowrap;
 }
 
+.modal-banner-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.already-printed-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-apple);
+}
+
+.already-printed-toggle:hover {
+  border-color: var(--border-strong);
+}
+
+.already-printed-toggle input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.already-printed-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.already-printed-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.already-printed-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.multi-spool-header-row {
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.multi-spool-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-link-subtle {
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.btn-link-subtle:hover {
+  background: var(--accent-soft);
+}
+
+.manual-spool-row-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+}
+
+.manual-spool-row-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px 32px;
+  gap: 8px;
+  align-items: center;
+}
+
+.manual-spool-row-grid .field-input {
+  padding-right: 1.8rem;
+}
+
+.btn-add-spool-row {
+  margin-top: 6px;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--border-strong);
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-apple);
+}
+
+.btn-add-spool-row:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.btn-add-spool-row:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.table-stock-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: rgba(16, 185, 129, 0.14);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  white-space: nowrap;
+}
+
 /* =========================================
    APPLE SEGMENTED CONTROL (RECORD TYPE)
    ========================================= */

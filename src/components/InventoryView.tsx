@@ -7,6 +7,7 @@ import {
   Download,
   Edit2,
   FlaskConical,
+  Layers,
   Package,
   Plus,
   Scale,
@@ -766,13 +767,22 @@ export function InventoryView({
                         )}
                       </td>
                       <td>
-                        <span className="table-spool-pill">
-                          <span
-                            className="table-dot"
-                            style={{ backgroundColor: h.spool_color_hex || '#888' }}
-                          />
-                          <span>{h.spool_code || h.spool_id}</span>
-                        </span>
+                        {h.grams_used === 0 && !h.spool_id ? (
+                          <span className="table-stock-badge">From Stock</span>
+                        ) : h.multicolor_deductions && h.multicolor_deductions.length > 1 ? (
+                          <span className="table-spool-pill">
+                            <Layers size={13} />
+                            <span>{h.multicolor_deductions.length} spools</span>
+                          </span>
+                        ) : (
+                          <span className="table-spool-pill">
+                            <span
+                              className="table-dot"
+                              style={{ backgroundColor: h.spool_color_hex || '#888' }}
+                            />
+                            <span>{h.spool_code || h.spool_id}</span>
+                          </span>
+                        )}
                       </td>
                       <td className="num font-mono">{h.grams_used}g</td>
                       <td className="col-center">
@@ -1169,18 +1179,20 @@ export function InventoryView({
         title="Delete Print & Sales History Record"
         message={
           historyItemToDelete
-            ? (historyItemToDelete.deductions && historyItemToDelete.deductions.length > 1) ||
-              (historyItemToDelete.multicolor_deductions &&
-                historyItemToDelete.multicolor_deductions.length > 1)
-              ? `Deleting this record will also restore ${historyItemToDelete.grams_used}g back across ${
-                  historyItemToDelete.deductions?.length ||
-                  historyItemToDelete.multicolor_deductions?.length
-                } spools in your workshop inventory.`
-              : `Deleting this record will also restore ${historyItemToDelete.grams_used}g back to ${
-                  historyItemToDelete.spool_color_name ||
-                  historyItemToDelete.spool_code ||
-                  'spool'
-                }.`
+            ? historyItemToDelete.grams_used === 0
+              ? `Are you sure you want to delete "${historyItemToDelete.project_name}"? No spool stock will be refunded since 0g was deducted.`
+              : (historyItemToDelete.deductions && historyItemToDelete.deductions.length > 1) ||
+                  (historyItemToDelete.multicolor_deductions &&
+                    historyItemToDelete.multicolor_deductions.length > 1)
+                ? `Deleting this record will also restore ${historyItemToDelete.grams_used}g back across ${
+                    historyItemToDelete.deductions?.length ||
+                    historyItemToDelete.multicolor_deductions?.length
+                  } spools in your workshop inventory.`
+                : `Deleting this record will also restore ${historyItemToDelete.grams_used}g back to ${
+                    historyItemToDelete.spool_color_name ||
+                    historyItemToDelete.spool_code ||
+                    'spool'
+                  }.`
             : ''
         }
         confirmLabel="Delete & Restore Stock"
